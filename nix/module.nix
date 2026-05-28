@@ -87,7 +87,7 @@ in {
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = self.packages.${pkgs.system}.hyprhook;
+      default = self.packages.${pkgs.stdenv.hostPlatform.system}.hyprhook;
       defaultText = lib.literalExpression "inputs.hyprhook.packages.\${system}.hyprhook";
       description = "The hyprhook package to use.";
     };
