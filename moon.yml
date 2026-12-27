@@ -54,7 +54,7 @@ tasks:
       - '/docs/**/*'
       - '/flake.lock'
       - '/flake.nix'
-      - '/gates/**/*'
+      - '/gates.toml'
       - '/README.md'
       - '/moon.yml'
       - '/nix/**/*'

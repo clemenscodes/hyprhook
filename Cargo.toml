@@ -1,7 +1,6 @@
 [workspace]
 resolver = "3"
 members = [
-  "gates",
   "crates/hyprhook/application",
   "crates/hyprhook/core/desktop",
   "crates/hyprhook/core/invocation",
@@ -28,7 +27,6 @@ unsafe_code = "forbid"
 name = "hyprhook"
 
 [workspace.dependencies]
-rust_harness_gates = { git = "https://github.com/clemenscodes/rust-harness-gates" }
 domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
 clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
 clap_complete = "=4.6.0"

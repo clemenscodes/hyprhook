@@ -9,7 +9,6 @@ that do not state the same thing. A row whose name contains `<crate>` is a row f
 | `<crate>` | check | the crate, built and tested |
 | `coverage-<crate>` | check | the regions of the crate its tests reach |
 | `gates` | check | every gate that judges the tree |
-| `gates` | package | the program that judges the tree, the coverage and the message of a commit |
 | `hyprhook` | package | the program, with its completions for bash, fish and zsh |
 | `default` | package | the package `hyprhook` |
 | `hyprhook` | nixos | the module `services.hyprhook` of NixOS |
