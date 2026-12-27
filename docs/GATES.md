@@ -2,8 +2,7 @@
 
 Every gate is a task of moon, and `moon ci --downstream deep --include-relations` is the gate of the
 tree. Only its exit code says whether the tree is green: no single crate, no single gate and no run
-of tests replaces it. It runs locally in the dev shell and on every push to `main` and every
-pull request through `.github/workflows/ci.yml`:
+of tests replaces it. It runs locally in the dev shell, and nowhere else:
 
 ```
 nix develop --command moon ci --downstream deep --include-relations
@@ -24,8 +23,7 @@ crate thus runs the tests of that crate and of every crate that depends on it, a
 which of them has to work again: a task whose hash is unchanged returns its cached result, and the
 hash reaches every crate it depends on through `deps` with the cache strategy `hash`. A task whose
 inputs are empty is never affected by a file, only through its relations. The gate compares a
-revision with its base, which takes the whole history, so the workflow checks out with
-`fetch-depth: 0`.
+revision with its base, which takes the whole history.
 
 ## Where the gates come from
 
