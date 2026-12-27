@@ -168,28 +168,32 @@ mod tests {
 
     #[test]
     fn invalid_class_regex_is_rejected() {
-        assert!(RuleSet::new(vec![Rule::new(
-            Some("[invalid"),
-            None,
-            vec![],
-            vec![],
-            vec![],
-            vec![]
-        )])
-        .is_err());
+        assert!(
+            RuleSet::new(vec![Rule::new(
+                Some("[invalid"),
+                None,
+                vec![],
+                vec![],
+                vec![],
+                vec![]
+            )])
+            .is_err()
+        );
     }
 
     #[test]
     fn invalid_title_regex_is_rejected() {
-        assert!(RuleSet::new(vec![Rule::new(
-            None,
-            Some("[invalid"),
-            vec![],
-            vec![],
-            vec![],
-            vec![]
-        )])
-        .is_err());
+        assert!(
+            RuleSet::new(vec![Rule::new(
+                None,
+                Some("[invalid"),
+                vec![],
+                vec![],
+                vec![],
+                vec![]
+            )])
+            .is_err()
+        );
     }
 
     #[test]
