@@ -34,10 +34,10 @@ clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
 clap_complete = "=4.6.0"
 futures-lite = { version = "=2.6.1", default-features = false }
 hyprland = { version = "=0.4.0-beta.3", default-features = false, features = ["data", "dispatch", "listener", "tokio"] }
-regex = "=1.12.3"
-serde = { version = "=1.0.228", features = ["derive"] }
+regex = "=1.13.2"
+serde = { version = "=1.0.230", features = ["derive"] }
 tokio = { version = "=1.54.1", default-features = false, features = ["rt", "sync"] }
-toml = "=0.8.23"
+toml = "=1.2.3"
 tracing = "=0.1.45"
 tracing-subscriber = { version = "=0.3.24", features = ["env-filter"] }
 hyprhook_application = { path = "crates/hyprhook/application" }
