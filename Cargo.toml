@@ -28,7 +28,7 @@ unsafe_code = "forbid"
 name = "hyprhook"
 
 [workspace.dependencies]
-rust_harness_gates = { git = "ssh://git@github.com/clemenscodes/rust-harness-gates" }
+rust_harness_gates = { git = "https://github.com/clemenscodes/rust-harness-gates" }
 domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
 clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
 clap_complete = "=4.6.0"

@@ -868,7 +868,7 @@ checksum = "dc897dd8d9e8bd1ed8cdad82b5966c3e0ecae09fb1907d58efaa013543185d0a"
 [[package]]
 name = "rust_harness_gates"
 version = "0.1.0"
-source = "git+ssh://git@github.com/clemenscodes/rust-harness-gates#b938f1df13403d7d8585d9efeed11fc63170e5b3"
+source = "git+https://github.com/clemenscodes/rust-harness-gates#b938f1df13403d7d8585d9efeed11fc63170e5b3"
 dependencies = [
  "ast-grep-config",
  "ast-grep-core",
