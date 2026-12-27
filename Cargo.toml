@@ -1,25 +1,54 @@
-[package]
-name = "hyprhook"
+[workspace]
+resolver = "3"
+members = [
+  "gates",
+  "crates/hyprhook/application",
+  "crates/hyprhook/core/desktop",
+  "crates/hyprhook/core/invocation",
+  "crates/hyprhook/core/rule",
+  "crates/hyprhook/core/window",
+  "crates/hyprhook/infrastructure/compositor/hyprland",
+  "crates/hyprhook/infrastructure/hook_queue/tokio",
+  "crates/hyprhook/infrastructure/journal/tracing_subscriber",
+  "crates/hyprhook/infrastructure/rule_source/file_system",
+  "crates/hyprhook/presentation/command_line",
+]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
+publish = false
 
-[package.metadata.crane]
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+
+[workspace.metadata.crane]
 name = "hyprhook"
 
-[dev-dependencies]
-criterion = { version = "0.5", features = ["html_reports"] }
+[workspace.dependencies]
+rust_harness_gates = { git = "ssh://git@github.com/clemenscodes/rust-harness-gates" }
+domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
+clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
+clap_complete = "=4.6.0"
+futures-lite = { version = "=2.6.1", default-features = false }
+hyprland = { version = "=0.4.0-beta.3", default-features = false, features = ["data", "dispatch", "listener", "tokio"] }
+regex = "=1.12.3"
+serde = { version = "=1.0.228", features = ["derive"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt", "sync"] }
+toml = "=0.8.23"
+tracing = "=0.1.45"
+tracing-subscriber = { version = "=0.3.24", features = ["env-filter"] }
+hyprhook_application = { path = "crates/hyprhook/application" }
+hyprhook_core_desktop = { path = "crates/hyprhook/core/desktop" }
+hyprhook_core_invocation = { path = "crates/hyprhook/core/invocation" }
+hyprhook_core_rule = { path = "crates/hyprhook/core/rule" }
+hyprhook_core_window = { path = "crates/hyprhook/core/window" }
+hyprhook_infrastructure_compositor_hyprland = { path = "crates/hyprhook/infrastructure/compositor/hyprland" }
+hyprhook_infrastructure_hook_queue_tokio = { path = "crates/hyprhook/infrastructure/hook_queue/tokio" }
+hyprhook_infrastructure_journal_tracing_subscriber = { path = "crates/hyprhook/infrastructure/journal/tracing_subscriber" }
+hyprhook_infrastructure_rule_source_file_system = { path = "crates/hyprhook/infrastructure/rule_source/file_system" }
 
-[[bench]]
-name = "rule_matching"
-harness = false
-
-[dependencies]
-hyprland = "0.4.0-beta.3"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "sync"] }
-serde = { version = "1", features = ["derive"] }
-toml = "0.8"
-regex = "1"
-clap = { version = "4", features = ["derive"] }
-clap_complete = "4"
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+[profile.release]
+codegen-units = 1

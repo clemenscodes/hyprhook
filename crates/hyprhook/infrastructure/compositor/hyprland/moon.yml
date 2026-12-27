@@ -1,0 +1,30 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'hyprhook_infrastructure_compositor_hyprland'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'hyprhook', 'infrastructure']
+
+dependsOn:
+  - 'hyprhook_application'
+  - 'hyprhook_core_desktop'
+  - 'hyprhook_core_window'
+
+tasks:
+  cargo/build/crate:
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+
+  cargo/crate:
+    command: 'cargo test --release --locked --tests --package $project'
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+      HYPRLAND_INSTANCE_SIGNATURE: 'absence'
+    options:
+      mergeArgs: 'replace'
+
+  cargo/coverage:
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+      HYPRLAND_INSTANCE_SIGNATURE: 'absence'

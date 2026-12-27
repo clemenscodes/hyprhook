@@ -1,0 +1,25 @@
+[package]
+name = "hyprhook_core_rule"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The rules that select the hooks for the change of a window."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+fixture = []
+
+[dependencies]
+hyprhook_core_invocation.workspace = true
+hyprhook_core_window.workspace = true
+domain_driven_design_core.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+hyprhook_core_invocation = { workspace = true, features = ["fixture"] }
+hyprhook_core_window = { workspace = true, features = ["fixture"] }

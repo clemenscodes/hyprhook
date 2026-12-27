@@ -1,0 +1,11 @@
+[[rule]]
+class = "^gamescope$"
+title = "Counter-Strike 2"
+on_open = ["obs-cli", "start-recording"]
+on_close = ["obs-cli", "stop-recording"]
+on_focus = ["hyprctl", "dispatch", "submap", "gaming"]
+on_unfocus = ["hyprctl", "dispatch", "submap", "reset"]
+
+[[rule]]
+class = "^firefox$"
+on_open = []

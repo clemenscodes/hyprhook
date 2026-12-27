@@ -1,0 +1,24 @@
+[package]
+name = "hyprhook_presentation_command_line"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The program hyprhook, which runs commands on the events of the windows of Hyprland."
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "hyprhook"
+path = "src/main.rs"
+
+[dependencies]
+hyprhook_application.workspace = true
+hyprhook_infrastructure_compositor_hyprland.workspace = true
+hyprhook_infrastructure_hook_queue_tokio.workspace = true
+hyprhook_infrastructure_journal_tracing_subscriber.workspace = true
+hyprhook_infrastructure_rule_source_file_system.workspace = true
+domain_driven_design_core.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }

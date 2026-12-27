@@ -1,0 +1,6 @@
+[languages]
+"futures-lite" = ["StreamExt", "futures_lite", "next"]
+"hyprland" = ["ActiveWindowChanged", "Client", "Clients", "Event", "EventStream", "HyprData", "HyprDataActiveOptional", "HyprError", "Instance", "WindowClosed", "WindowOpened", "address", "class", "data", "event_listener", "from_base_socket_path", "from_current_env", "hyprland", "instance", "instance_get_active_async", "instance_get_async", "instance_new", "shared", "title", "window_address", "window_class", "window_title"]
+"regex" = ["RegexSet", "matched", "matches", "regex"]
+"tracing" = ["Dispatch", "dispatcher", "error", "info", "target", "tracing", "warn", "with_default"]
+"tracing-subscriber" = ["EnvFilter", "MakeWriter", "finish", "fmt", "tracing_subscriber", "try_new", "with_env_filter", "with_writer"]

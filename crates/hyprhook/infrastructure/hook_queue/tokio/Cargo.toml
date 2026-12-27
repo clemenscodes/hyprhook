@@ -1,0 +1,21 @@
+[package]
+name = "hyprhook_infrastructure_hook_queue_tokio"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The queue that starts one hook after the other."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+hyprhook_application.workspace = true
+hyprhook_core_invocation.workspace = true
+domain_driven_design_core.workspace = true
+tokio = { workspace = true, features = ["process"] }
+
+[dev-dependencies]
+hyprhook_core_invocation = { workspace = true, features = ["fixture"] }

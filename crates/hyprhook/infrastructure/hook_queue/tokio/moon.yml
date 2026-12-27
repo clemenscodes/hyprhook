@@ -1,0 +1,27 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'hyprhook_infrastructure_hook_queue_tokio'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'hyprhook', 'infrastructure']
+
+dependsOn:
+  - 'hyprhook_application'
+  - 'hyprhook_core_invocation'
+
+tasks:
+  cargo/build/crate:
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+
+  cargo/crate:
+    command: 'cargo test --release --locked --tests --package $project'
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+    options:
+      mergeArgs: 'replace'
+
+  cargo/coverage:
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'

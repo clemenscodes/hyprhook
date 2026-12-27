@@ -1,0 +1,18 @@
+[package]
+name = "hyprhook_infrastructure_journal_tracing_subscriber"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The journal on the standard output through tracing."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+hyprhook_application.workspace = true
+domain_driven_design_core.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

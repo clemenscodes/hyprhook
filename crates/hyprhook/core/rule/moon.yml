@@ -1,0 +1,11 @@
+$schema: '../../../../.moon/cache/schemas/project.json'
+
+id: 'hyprhook_core_rule'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'hyprhook', 'domain']
+
+dependsOn:
+  - 'hyprhook_core_invocation'
+  - 'hyprhook_core_window'

@@ -1,0 +1,33 @@
+$schema: '../../../../.moon/cache/schemas/project.json'
+
+id: 'hyprhook_presentation_command_line'
+language: 'rust'
+stack: 'systems'
+layer: 'application'
+tags: ['crate', 'hyprhook', 'presentation']
+
+dependsOn:
+  - 'hyprhook_application'
+  - 'hyprhook_infrastructure_compositor_hyprland'
+  - 'hyprhook_infrastructure_hook_queue_tokio'
+  - 'hyprhook_infrastructure_journal_tracing_subscriber'
+  - 'hyprhook_infrastructure_rule_source_file_system'
+
+tasks:
+  cargo/build/crate:
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+      HYPRLAND_INSTANCE_SIGNATURE: 'absence'
+
+  cargo/crate:
+    command: 'cargo test --release --locked --tests --package $project'
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+      HYPRLAND_INSTANCE_SIGNATURE: 'absence'
+    options:
+      mergeArgs: 'replace'
+
+  cargo/coverage:
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+      HYPRLAND_INSTANCE_SIGNATURE: 'absence'

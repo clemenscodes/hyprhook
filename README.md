@@ -15,13 +15,14 @@ on_focus   = ["hyprctl", "dispatch", "submap", "gaming"]
 on_unfocus = ["hyprctl", "dispatch", "submap", "reset"]
 ```
 
-All four event types are optional — omit any you don't need.
+All four commands are optional.
 Rules without `class` or `title` match all windows.
 
 Each command is an argv list: the first element is the executable, the rest are its arguments.
 Use absolute paths when the executable may not be on `PATH`.
 
-Commands are queued and run one at a time, preventing IPC socket floods on rapid focus changes.
+Commands wait in a queue and run one at a time, so a quick change of the focus never floods the sockets
+of Hyprland. A full queue drops a command and reports it.
 
 To run multiple commands on one event, define multiple rules with the same matcher.
 
@@ -56,7 +57,7 @@ exec-once = hyprhook
 ### Cargo
 
 ```sh
-cargo install --git https://github.com/clemenscodes/hyprhook
+cargo install --git https://github.com/clemenscodes/hyprhook hyprhook_presentation_command_line
 ```
 
 ## NixOS module
@@ -64,7 +65,7 @@ cargo install --git https://github.com/clemenscodes/hyprhook
 The flake exposes a NixOS module at `nixosModules.default` that:
 - Generates the TOML config from Nix options
 - Wraps the binary so it picks up the generated config automatically
-- Exposes `services.hyprhook.finalPackage` — the pre-configured binary ready to launch
+- Exposes `services.hyprhook.finalPackage`, the pre-configured binary ready to launch
 
 ### Usage
 
@@ -111,3 +112,12 @@ Each entry in `rules`:
 | `on_close` | `[binary, ...args] \| null` | `null` | Command when window is destroyed |
 | `on_focus` | `[binary, ...args] \| null` | `null` | Command when window gains focus |
 | `on_unfocus` | `[binary, ...args] \| null` | `null` | Command when window loses focus |
+
+## Development
+
+`crates/hyprhook` contains the domain, the use case, the adapters and the program, each crate with a book
+of its own. The documents directly in `docs` bind, and `CLAUDE.md` contains the rules for agents.
+
+The dev shell of the flake contains every tool, `nix develop`. Unit tests run with
+`cargo nextest run --profile debug -p <crate>`. The gate is
+`moon ci --downstream deep --include-relations`.
