@@ -74,10 +74,11 @@ Every family of crates has the same shape:
 - **`infrastructure` contains the adapters**, each a crate beneath the directory named for the port it fills,
   `infrastructure/<port>/<tool>`.
 - **`presentation` contains the programs**, each running the application in one setting. A presentation
-  is always a program and a library is never a presentation. A library that serves a program, such
-  as a composition of ports, is an adapter. No presentation reaches another presentation, and a
-  presentation reaches the application of its family and the adapters it composes, never a crate of
-  the core.
+  is always a program and a library is never a presentation. A crate whose only `crate-type` is
+  `cdylib` is a program too: a foreign program loads it and enters it, such as a layer of Vulkan.
+  A library that serves a program, such as a composition of ports, is an adapter. No presentation
+  reaches another presentation, and a presentation reaches the application of its family and the
+  adapters it composes, never a crate of the core.
 - **A port takes care of one concept of the domain**, with as many methods as that concept needs.
 
 The layer of a crate follows from its path alone: below `core` the domain, below `application` the
@@ -110,7 +111,7 @@ No crate outside an adapter names a technology. A second tool for the same port 
 beside the first, and no caller changes.
 
 The async runtime is the one exception, because everything asynchronous builds on it. It appears
-only in adapters and in the `main` that composes a program. The domain and the application know only
+only in adapters and in the entry that composes a program. The domain and the application know only
 `Future`.
 
 ## Ports and adapters
