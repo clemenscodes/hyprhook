@@ -4,7 +4,7 @@ id: 'hyprhook_core_desktop'
 language: 'rust'
 stack: 'systems'
 layer: 'library'
-tags: ['crate', 'hyprhook', 'domain']
+tags: ['crate', 'hyprhook', 'domain', 'nostd']
 
 dependsOn:
   - 'hyprhook_core_window'

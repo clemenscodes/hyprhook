@@ -12,9 +12,7 @@ let
   inherit (lib)
     attrNames
     concatMap
-    functionArgs
     hasInfix
-    intersectAttrs
     listToAttrs
     mapAttrsToList
     nameValuePair
@@ -30,16 +28,14 @@ let
       features = [ ];
       tools = [ ];
     }
-    // optionalAttrs (crate ? check) (
-      callPackage crate.check (intersectAttrs (functionArgs crate.check) { inherit gates; })
-    );
+    // optionalAttrs (crate ? check) (callPackage crate.check { });
   composeChecks =
     prefix: composeCheck:
     listToAttrs (map (crate: nameValuePair "${prefix}${crate.name}" (composeCheck crate)) crates);
   crateChecks = composeChecks "" (
     crate:
     callPackage ./crate {
-      inherit craneLibrary;
+      inherit craneLibrary gates;
       inherit (crate) name;
       inherit (checkSetting crate)
         inputs
@@ -62,6 +58,7 @@ let
         features
         tools
         ;
+      endToEnd = isEndToEnd crate;
       source = crateSource (crate // { paths = crate.paths ++ [ "gates.toml" ]; });
     }
   );
