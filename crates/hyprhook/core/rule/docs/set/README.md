@@ -1,8 +1,8 @@
 # The set of rules
 
-`RuleSet` contains the rules in their order. It compiles the patterns of every class into one automaton
-and those of every title into another, so a change costs one pass over the class and one over the title,
-however many rules there are.
+`RuleSet` contains the rules in their order.
 
-It is the policy for a `WindowChange`: its reaction is the invocations of every rule that matches, in the
-order of the rules. A pattern that is no regular expression is a `RuleSetError`.
+A `WindowMatch` is the occasion of a change, the positions of the rules whose pattern accepts the class of
+the window, and the positions of those whose pattern accepts its title. The set is the policy for it: its
+reaction is the invocations for that occasion from every rule at a position in both, in the order of the
+rules.

@@ -2,7 +2,7 @@ pub(crate) mod request;
 
 use crate::arguments::request::Request;
 use clap::Parser;
-use domain_driven_design_core::layer::{Layer, PresentationLayer};
+use domain_driven_design_application::layer::{Layer, PresentationLayer};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Parser)]

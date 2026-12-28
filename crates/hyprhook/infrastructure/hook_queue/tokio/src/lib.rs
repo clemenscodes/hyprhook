@@ -3,19 +3,19 @@ mod worker;
 
 pub use error::HookQueueError;
 
-use domain_driven_design_core::adapter::Adapter;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use domain_driven_design_core::port::{DrivenPort, Port};
+use domain_driven_design_application::adapter::Adapter;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::port::{DrivenPort, Port};
 use hyprhook_application::hook_queue::HookQueue as HookQueuePort;
 use hyprhook_application::journal::Journal;
-use hyprhook_core_invocation::Invocation;
+use hyprhook_application::record::invocation::InvocationRecord;
 use tokio::runtime::Handle;
 use tokio::sync::mpsc::{Sender, channel};
 use worker::Worker;
 
 #[derive(Clone, Debug)]
 pub struct HookQueue {
-    invocation_sender: Sender<Invocation>,
+    invocation_sender: Sender<InvocationRecord>,
 }
 
 impl Layer for HookQueue {
@@ -47,9 +47,12 @@ where
 impl HookQueuePort for HookQueue {
     type HookQueueError = HookQueueError;
 
-    fn try_enqueue_invocation(&self, invocation: Invocation) -> Result<(), Self::HookQueueError> {
+    fn try_enqueue_invocation(
+        &self,
+        invocation_record: InvocationRecord,
+    ) -> Result<(), Self::HookQueueError> {
         self.invocation_sender
-            .try_send(invocation)
+            .try_send(invocation_record)
             .map_err(HookQueueError::from)
     }
 }
@@ -57,7 +60,7 @@ impl HookQueuePort for HookQueue {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyprhook_core_invocation::tests::fixture::invocation_factory;
+    use hyprhook_application::record::invocation::tests::fixture::invocation_record_factory;
     use tokio::runtime::{Builder, Runtime};
     use tokio::sync::mpsc::UnboundedReceiver;
 
@@ -120,13 +123,15 @@ mod tests {
         let runtime = helper::runtime_factory();
         let (hook_queue, entry_receiver) = helper::hook_queue_factory(&runtime);
         let invocations = [
-            invocation_factory("sh", &["-c", "sleep 0.1; exit 3"]),
-            invocation_factory("true", &[]),
-            invocation_factory("/absent/program", &[]),
+            invocation_record_factory("sh", &["-c", "sleep 0.1; exit 3"]),
+            invocation_record_factory("true", &[]),
+            invocation_record_factory("/absent/program", &[]),
         ];
 
-        for invocation in invocations {
-            hook_queue.try_enqueue_invocation(invocation).unwrap();
+        for invocation_record in invocations {
+            hook_queue
+                .try_enqueue_invocation(invocation_record)
+                .unwrap();
         }
         drop(hook_queue);
         let entries = helper::entries(&runtime, entry_receiver);
@@ -148,17 +153,17 @@ mod tests {
     fn a_full_queue_is_an_error() {
         let runtime = helper::runtime_factory();
         let (hook_queue, _entry_receiver) = helper::hook_queue_factory(&runtime);
-        let invocation = invocation_factory("true", &[]);
+        let invocation_record = invocation_record_factory("true", &[]);
         for _ in 0..HookQueue::CAPACITY {
             hook_queue
-                .try_enqueue_invocation(invocation.clone())
+                .try_enqueue_invocation(invocation_record.clone())
                 .unwrap();
         }
 
         let error = hook_queue
-            .try_enqueue_invocation(invocation.clone())
+            .try_enqueue_invocation(invocation_record.clone())
             .unwrap_err();
 
-        assert_eq!(error, HookQueueError::Overflow { invocation });
+        assert_eq!(error, HookQueueError::Overflow { invocation_record });
     }
 }

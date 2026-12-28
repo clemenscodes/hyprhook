@@ -13,7 +13,7 @@ path = "src/lib.rs"
 
 [dependencies]
 hyprhook_core_window.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 
 [dev-dependencies]
 hyprhook_core_window = { workspace = true, features = ["fixture"] }

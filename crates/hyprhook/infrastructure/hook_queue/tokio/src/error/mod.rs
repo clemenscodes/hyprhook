@@ -1,24 +1,24 @@
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use hyprhook_core_invocation::Invocation;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use hyprhook_application::record::invocation::InvocationRecord;
 use std::error::Error;
 use std::fmt;
 use tokio::sync::mpsc::error::TrySendError;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum HookQueueError {
-    Overflow { invocation: Invocation },
-    Closure { invocation: Invocation },
+    Overflow { invocation_record: InvocationRecord },
+    Closure { invocation_record: InvocationRecord },
 }
 
 impl Layer for HookQueueError {
     type Layer = InfrastructureLayer;
 }
 
-impl From<TrySendError<Invocation>> for HookQueueError {
-    fn from(error: TrySendError<Invocation>) -> Self {
+impl From<TrySendError<InvocationRecord>> for HookQueueError {
+    fn from(error: TrySendError<InvocationRecord>) -> Self {
         match error {
-            TrySendError::Full(invocation) => Self::Overflow { invocation },
-            TrySendError::Closed(invocation) => Self::Closure { invocation },
+            TrySendError::Full(invocation_record) => Self::Overflow { invocation_record },
+            TrySendError::Closed(invocation_record) => Self::Closure { invocation_record },
         }
     }
 }
@@ -26,12 +26,12 @@ impl From<TrySendError<Invocation>> for HookQueueError {
 impl fmt::Display for HookQueueError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Overflow { invocation } => {
-                let program = invocation.program();
+            Self::Overflow { invocation_record } => {
+                let program = invocation_record.program();
                 write!(formatter, "hook queue full, dropping command={program}")
             }
-            Self::Closure { invocation } => {
-                let program = invocation.program();
+            Self::Closure { invocation_record } => {
+                let program = invocation_record.program();
                 write!(formatter, "hook queue closed, dropping command={program}")
             }
         }
@@ -43,14 +43,14 @@ impl Error for HookQueueError {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyprhook_core_invocation::tests::fixture::invocation_factory;
+    use hyprhook_application::record::invocation::tests::fixture::invocation_record_factory;
 
     #[test]
     fn an_error_names_the_program_it_drops() {
-        let invocation = invocation_factory("hyprctl", &[]);
+        let invocation_record = invocation_record_factory("hyprctl", &[]);
 
-        let overflow = HookQueueError::from(TrySendError::Full(invocation.clone()));
-        let closure = HookQueueError::from(TrySendError::Closed(invocation));
+        let overflow = HookQueueError::from(TrySendError::Full(invocation_record.clone()));
+        let closure = HookQueueError::from(TrySendError::Closed(invocation_record));
 
         assert_eq!(
             overflow.to_string(),

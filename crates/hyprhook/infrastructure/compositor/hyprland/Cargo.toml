@@ -13,12 +13,10 @@ path = "src/lib.rs"
 
 [dependencies]
 hyprhook_application.workspace = true
-hyprhook_core_desktop.workspace = true
-hyprhook_core_window.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 futures-lite.workspace = true
 hyprland.workspace = true
 tokio.workspace = true
 
 [dev-dependencies]
-hyprhook_core_window = { workspace = true, features = ["fixture"] }
+hyprhook_application = { workspace = true, features = ["fixture"] }

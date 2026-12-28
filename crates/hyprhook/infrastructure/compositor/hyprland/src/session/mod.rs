@@ -1,17 +1,14 @@
 mod listener;
 
 use crate::CompositorError;
-use domain_driven_design_core::adapter::Adapter;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use domain_driven_design_core::port::{DrivenPort, Port};
+use domain_driven_design_application::adapter::Adapter;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::port::{DrivenPort, Port};
 use hyprhook_application::compositor::session::Session as SessionPort;
 use hyprhook_application::compositor::session::reception::Reception;
-use hyprhook_core_desktop::open_windows::OpenWindows;
-use hyprhook_core_window::Window;
-use hyprhook_core_window::address::WindowAddress;
-use hyprhook_core_window::class::WindowClass;
-use hyprhook_core_window::creation::WindowCreation;
-use hyprhook_core_window::title::WindowTitle;
+use hyprhook_application::record::window::WindowRecord;
+use hyprhook_application::record::window::creation::CreationRecord;
+use hyprhook_application::record::window::open_windows::OpenWindowRecords;
 use hyprland::data::{Client, Clients};
 use hyprland::event_listener::EventStream;
 use hyprland::instance::Instance;
@@ -40,16 +37,14 @@ impl DrivenPort for Session {}
 impl Session {
     const REQUEST_CAPACITY: usize = 1;
 
-    fn compose_window(client: Client) -> Window {
-        let window_class = WindowClass::from(client.class);
-        let window_title = WindowTitle::from(client.title);
-        Window::from((window_class, window_title))
+    fn compose_window_record(client: Client) -> WindowRecord {
+        WindowRecord::from((client.class, client.title))
     }
 
-    fn compose_window_creation(client: Client) -> WindowCreation {
-        let window_address = WindowAddress::from(client.address.to_string());
-        let window = Self::compose_window(client);
-        WindowCreation::from((window_address, window))
+    fn compose_creation_record(client: Client) -> CreationRecord {
+        let address_text = client.address.to_string();
+        let window_record = Self::compose_window_record(client);
+        CreationRecord::from((address_text, window_record))
     }
 }
 
@@ -69,24 +64,24 @@ impl From<(&Handle, Instance)> for Session {
 impl SessionPort for Session {
     type SessionError = CompositorError;
 
-    async fn try_read_open_windows(&self) -> Result<OpenWindows, Self::SessionError> {
+    async fn try_read_open_windows(&self) -> Result<OpenWindowRecords, Self::SessionError> {
         let client_outcome = Clients::instance_get_async(&self.instance).await;
         client_outcome
             .map(|clients| {
                 clients
                     .into_iter()
-                    .map(Self::compose_window_creation)
+                    .map(Self::compose_creation_record)
                     .collect()
             })
             .map_err(CompositorError::from)
     }
 
-    async fn try_read_focused_window(&self) -> Result<Window, Self::SessionError> {
+    async fn try_read_focused_window(&self) -> Result<WindowRecord, Self::SessionError> {
         let client_outcome = Client::instance_get_active_async(&self.instance).await;
         client_outcome
             .map(|maybe_window_data| {
                 maybe_window_data
-                    .map(Self::compose_window)
+                    .map(Self::compose_window_record)
                     .unwrap_or_default()
             })
             .map_err(CompositorError::from)

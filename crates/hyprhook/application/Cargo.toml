@@ -11,15 +11,15 @@ workspace = true
 [lib]
 path = "src/lib.rs"
 
+[features]
+fixture = []
+
 [dependencies]
 hyprhook_core_desktop.workspace = true
 hyprhook_core_invocation.workspace = true
 hyprhook_core_rule.workspace = true
 hyprhook_core_window.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 
 [dev-dependencies]
-hyprhook_core_invocation = { workspace = true, features = ["fixture"] }
-hyprhook_core_rule = { workspace = true, features = ["fixture"] }
-hyprhook_core_window = { workspace = true, features = ["fixture"] }
 tokio.workspace = true

@@ -1,10 +1,14 @@
+#![no_std]
+
+extern crate alloc;
+
 pub mod hooks;
 pub mod invocations;
 pub mod set;
 pub mod window_pattern;
 
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 use hooks::Hooks;
 use window_pattern::WindowPattern;
 

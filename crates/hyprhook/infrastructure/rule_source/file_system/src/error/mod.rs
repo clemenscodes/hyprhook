@@ -1,5 +1,4 @@
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use hyprhook_core_rule::set::RuleSetError;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
 use std::error::Error;
 use std::fmt;
 use std::io;
@@ -14,10 +13,6 @@ pub enum RuleSourceError {
     Syntax {
         path: PathBuf,
         error: toml::de::Error,
-    },
-    Pattern {
-        path: PathBuf,
-        error: RuleSetError,
     },
 }
 
@@ -35,13 +30,6 @@ impl fmt::Display for RuleSourceError {
                 write!(
                     formatter,
                     "config parse error in {}: {error}",
-                    path.display()
-                )
-            }
-            Self::Pattern { path, error } => {
-                write!(
-                    formatter,
-                    "invalid regex in config {}: {error}",
                     path.display()
                 )
             }

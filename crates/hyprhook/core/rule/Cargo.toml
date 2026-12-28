@@ -17,8 +17,7 @@ fixture = []
 [dependencies]
 hyprhook_core_invocation.workspace = true
 hyprhook_core_window.workspace = true
-domain_driven_design_core.workspace = true
-regex.workspace = true
+domain_driven_design_application.workspace = true
 
 [dev-dependencies]
 hyprhook_core_invocation = { workspace = true, features = ["fixture"] }

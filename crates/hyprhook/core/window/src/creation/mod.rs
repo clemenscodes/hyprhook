@@ -1,7 +1,7 @@
 use crate::Window;
 use crate::address::WindowAddress;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct WindowCreation {
@@ -42,11 +42,14 @@ pub mod tests {
     use crate::class::WindowClass;
     #[cfg(test)]
     use crate::title::WindowTitle;
+    #[cfg(test)]
+    use alloc::string::String;
 
     pub mod fixture {
         use crate::Window;
         use crate::address::WindowAddress;
         use crate::creation::WindowCreation;
+        use alloc::string::String;
 
         pub fn window_creation_factory(address_text: &str, window: Window) -> WindowCreation {
             let window_address = WindowAddress::from(String::from(address_text));

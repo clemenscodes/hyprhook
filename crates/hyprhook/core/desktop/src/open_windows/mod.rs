@@ -1,9 +1,9 @@
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use alloc::collections::BTreeMap;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 use hyprhook_core_window::Window;
 use hyprhook_core_window::address::WindowAddress;
 use hyprhook_core_window::creation::WindowCreation;
-use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct OpenWindows {

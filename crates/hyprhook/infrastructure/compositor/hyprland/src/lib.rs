@@ -5,9 +5,9 @@ mod error;
 
 pub use error::CompositorError;
 
-use domain_driven_design_core::adapter::Adapter;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use domain_driven_design_core::port::{DrivenPort, Port};
+use domain_driven_design_application::adapter::Adapter;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::port::{DrivenPort, Port};
 use hyprhook_application::compositor::Compositor as CompositorPort;
 use instance_location::InstanceLocation;
 use session::Session;
@@ -55,12 +55,11 @@ mod tests {
     use super::*;
     use hyprhook_application::compositor::session::Session as SessionPort;
     use hyprhook_application::compositor::session::reception::Reception;
-    use hyprhook_core_desktop::open_windows::OpenWindows;
-    use hyprhook_core_window::Window;
-    use hyprhook_core_window::address::WindowAddress;
-    use hyprhook_core_window::creation::tests::fixture::window_creation_factory;
-    use hyprhook_core_window::event::WindowEvent;
-    use hyprhook_core_window::tests::fixture::window_factory;
+    use hyprhook_application::record::window::WindowRecord;
+    use hyprhook_application::record::window::creation::CreationRecord;
+    use hyprhook_application::record::window::event::EventRecord;
+    use hyprhook_application::record::window::open_windows::OpenWindowRecords;
+    use hyprhook_application::record::window::tests::fixture::window_record_factory;
     use tokio::runtime::{Builder, Runtime};
 
     mod fixture {
@@ -143,10 +142,13 @@ mod tests {
         let open_windows = runtime.block_on(session.try_read_open_windows()).unwrap();
         let focused_window = runtime.block_on(session.try_read_focused_window()).unwrap();
 
-        let window = window_factory("kitty", "~/");
-        let window_creation = window_creation_factory("0x1", window.clone());
-        assert_eq!(open_windows, OpenWindows::from_iter([window_creation]));
-        assert_eq!(focused_window, window);
+        let window_record = window_record_factory("kitty", "~/");
+        let creation_record = CreationRecord::from((String::from("0x1"), window_record.clone()));
+        assert_eq!(
+            open_windows,
+            OpenWindowRecords::from_iter([creation_record])
+        );
+        assert_eq!(focused_window, window_record);
     }
 
     #[test]
@@ -158,7 +160,7 @@ mod tests {
 
         let focused_window = runtime.block_on(session.try_read_focused_window()).unwrap();
 
-        assert_eq!(focused_window, Window::default());
+        assert_eq!(focused_window, WindowRecord::default());
     }
 
     #[test]
@@ -191,18 +193,18 @@ mod tests {
             receptions
         });
 
-        let window = window_factory("kitty", "~/");
-        let window_creation = window_creation_factory("0x1", window.clone());
-        let window_address = WindowAddress::from(String::from("0x1"));
-        let window_events = [
-            WindowEvent::Creation { window_creation },
-            WindowEvent::Focus { window },
-            WindowEvent::Focus {
-                window: Window::default(),
+        let window_record = window_record_factory("kitty", "~/");
+        let creation_record = CreationRecord::from((String::from("0x1"), window_record.clone()));
+        let address_text = String::from("0x1");
+        let event_records = [
+            EventRecord::Creation { creation_record },
+            EventRecord::Focus { window_record },
+            EventRecord::Focus {
+                window_record: WindowRecord::default(),
             },
-            WindowEvent::Closure { window_address },
+            EventRecord::Closure { address_text },
         ];
-        let events = window_events.map(|window_event| Reception::Event { window_event });
+        let events = event_records.map(|event_record| Reception::Event { event_record });
         assert_eq!(receptions[..4], events);
         assert_eq!(receptions[4], Reception::SessionEnd);
     }

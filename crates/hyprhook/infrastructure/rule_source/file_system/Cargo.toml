@@ -13,13 +13,9 @@ path = "src/lib.rs"
 
 [dependencies]
 hyprhook_application.workspace = true
-hyprhook_core_invocation.workspace = true
-hyprhook_core_rule.workspace = true
-hyprhook_core_window.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 serde.workspace = true
 toml.workspace = true
 
 [dev-dependencies]
-hyprhook_core_invocation = { workspace = true, features = ["fixture"] }
-hyprhook_core_rule = { workspace = true, features = ["fixture"] }
+hyprhook_application = { workspace = true, features = ["fixture"] }

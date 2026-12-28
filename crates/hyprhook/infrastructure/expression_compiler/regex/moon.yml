@@ -1,0 +1,10 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'hyprhook_infrastructure_expression_compiler_regex'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'hyprhook', 'infrastructure']
+
+dependsOn:
+  - 'hyprhook_application'

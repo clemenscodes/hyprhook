@@ -183,9 +183,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "domain_driven_design_core"
-version = "0.4.0"
-source = "git+https://github.com/clemenscodes/ddd#41c0aa2c884363eff33aede405b8322a3dd67767"
+name = "domain_driven_design_application"
+version = "0.5.0"
+source = "git+https://github.com/clemenscodes/ddd#1a4b6417288a24ff3619f5c4e35027a26b27c392"
 
 [[package]]
 name = "either"
@@ -241,7 +241,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 name = "hyprhook_application"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hyprhook_core_desktop",
  "hyprhook_core_invocation",
  "hyprhook_core_rule",
@@ -253,7 +253,7 @@ dependencies = [
 name = "hyprhook_core_desktop"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hyprhook_core_window",
 ]
 
@@ -261,46 +261,51 @@ dependencies = [
 name = "hyprhook_core_invocation"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
 ]
 
 [[package]]
 name = "hyprhook_core_rule"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hyprhook_core_invocation",
  "hyprhook_core_window",
- "regex",
 ]
 
 [[package]]
 name = "hyprhook_core_window"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
 ]
 
 [[package]]
 name = "hyprhook_infrastructure_compositor_hyprland"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "futures-lite",
  "hyprhook_application",
- "hyprhook_core_desktop",
- "hyprhook_core_window",
  "hyprland",
  "tokio",
+]
+
+[[package]]
+name = "hyprhook_infrastructure_expression_compiler_regex"
+version = "0.1.0"
+dependencies = [
+ "domain_driven_design_application",
+ "hyprhook_application",
+ "regex",
 ]
 
 [[package]]
 name = "hyprhook_infrastructure_hook_queue_tokio"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hyprhook_application",
- "hyprhook_core_invocation",
  "tokio",
 ]
 
@@ -308,7 +313,7 @@ dependencies = [
 name = "hyprhook_infrastructure_journal_tracing_subscriber"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hyprhook_application",
  "tracing",
  "tracing-subscriber",
@@ -318,11 +323,8 @@ dependencies = [
 name = "hyprhook_infrastructure_rule_source_file_system"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hyprhook_application",
- "hyprhook_core_invocation",
- "hyprhook_core_rule",
- "hyprhook_core_window",
  "serde",
  "toml",
 ]
@@ -333,9 +335,10 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "clap_complete",
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hyprhook_application",
  "hyprhook_infrastructure_compositor_hyprland",
+ "hyprhook_infrastructure_expression_compiler_regex",
  "hyprhook_infrastructure_hook_queue_tokio",
  "hyprhook_infrastructure_journal_tracing_subscriber",
  "hyprhook_infrastructure_rule_source_file_system",

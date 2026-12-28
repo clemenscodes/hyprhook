@@ -1,13 +1,10 @@
 use crate::CompositorError;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
 use futures_lite::StreamExt;
 use hyprhook_application::compositor::session::reception::Reception;
-use hyprhook_core_window::Window;
-use hyprhook_core_window::address::WindowAddress;
-use hyprhook_core_window::class::WindowClass;
-use hyprhook_core_window::creation::WindowCreation;
-use hyprhook_core_window::event::WindowEvent;
-use hyprhook_core_window::title::WindowTitle;
+use hyprhook_application::record::window::WindowRecord;
+use hyprhook_application::record::window::creation::CreationRecord;
+use hyprhook_application::record::window::event::EventRecord;
 use hyprland::event_listener::{Event, EventStream};
 use tokio::sync::mpsc::Receiver;
 use tokio::sync::oneshot;
@@ -46,8 +43,8 @@ impl Listener {
 
     async fn try_receive_event(&mut self) -> ReceptionOutcome {
         while let Some(event_outcome) = self.event_stream.next().await {
-            match event_outcome.map(Self::maybe_window_event) {
-                Ok(Some(window_event)) => return Ok(Reception::Event { window_event }),
+            match event_outcome.map(Self::maybe_event_record) {
+                Ok(Some(event_record)) => return Ok(Reception::Event { event_record }),
                 Ok(None) => {}
                 Err(error) => return Err(CompositorError::from(error)),
             }
@@ -55,29 +52,26 @@ impl Listener {
         Ok(Reception::SessionEnd)
     }
 
-    fn maybe_window_event(event: Event) -> Option<WindowEvent> {
+    fn maybe_event_record(event: Event) -> Option<EventRecord> {
         match event {
             Event::WindowOpened(window_data) => {
-                let window_address = WindowAddress::from(window_data.window_address.to_string());
-                let window_class = WindowClass::from(window_data.window_class);
-                let window_title = WindowTitle::from(window_data.window_title);
-                let window = Window::from((window_class, window_title));
-                let window_creation = WindowCreation::from((window_address, window));
-                Some(WindowEvent::Creation { window_creation })
+                let address_text = window_data.window_address.to_string();
+                let window_texts = (window_data.window_class, window_data.window_title);
+                let window_record = WindowRecord::from(window_texts);
+                let creation_record = CreationRecord::from((address_text, window_record));
+                Some(EventRecord::Creation { creation_record })
             }
             Event::WindowClosed(address) => {
-                let window_address = WindowAddress::from(address.to_string());
-                Some(WindowEvent::Closure { window_address })
+                let address_text = address.to_string();
+                Some(EventRecord::Closure { address_text })
             }
             Event::ActiveWindowChanged(Some(window_data)) => {
-                let window_class = WindowClass::from(window_data.class);
-                let window_title = WindowTitle::from(window_data.title);
-                let window = Window::from((window_class, window_title));
-                Some(WindowEvent::Focus { window })
+                let window_record = WindowRecord::from((window_data.class, window_data.title));
+                Some(EventRecord::Focus { window_record })
             }
             Event::ActiveWindowChanged(None) => {
-                let window = Window::default();
-                Some(WindowEvent::Focus { window })
+                let window_record = WindowRecord::default();
+                Some(EventRecord::Focus { window_record })
             }
             _ => None,
         }

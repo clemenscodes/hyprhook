@@ -1,3 +1,7 @@
+#![no_std]
+
+extern crate alloc;
+
 pub mod address;
 pub mod change;
 pub mod class;
@@ -6,8 +10,8 @@ pub mod event;
 pub mod title;
 
 use class::WindowClass;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 use title::WindowTitle;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -50,6 +54,7 @@ pub mod tests {
         use crate::Window;
         use crate::class::WindowClass;
         use crate::title::WindowTitle;
+        use alloc::string::String;
 
         pub fn window_factory(class_text: &str, title_text: &str) -> Window {
             let window_class = WindowClass::from(String::from(class_text));

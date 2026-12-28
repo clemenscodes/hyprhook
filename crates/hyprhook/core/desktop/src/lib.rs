@@ -1,8 +1,15 @@
+#![no_std]
+
+extern crate alloc;
+
 pub mod open_windows;
 pub mod transition;
 
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use alloc::collections::BTreeMap;
+use alloc::vec;
+use alloc::vec::Vec;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 use hyprhook_core_window::Window;
 use hyprhook_core_window::address::WindowAddress;
 use hyprhook_core_window::change::WindowChange;
@@ -10,7 +17,6 @@ use hyprhook_core_window::change::occasion::Occasion;
 use hyprhook_core_window::creation::WindowCreation;
 use hyprhook_core_window::event::WindowEvent;
 use open_windows::OpenWindows;
-use std::collections::BTreeMap;
 use transition::Transition;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -86,6 +92,7 @@ impl Desktop {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::String;
     use hyprhook_core_window::creation::tests::fixture::window_creation_factory;
     use hyprhook_core_window::tests::fixture::window_factory;
 

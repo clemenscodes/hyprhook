@@ -1,5 +1,6 @@
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use alloc::string::String;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub enum Pattern {
@@ -16,17 +17,6 @@ impl Layer for Pattern {
 
 impl ValueObject for Pattern {}
 
-impl Pattern {
-    const UNIVERSAL_EXPRESSION: &str = "(?s:.*)";
-
-    pub(crate) fn expression(&self) -> &str {
-        match self {
-            Self::Universe => Self::UNIVERSAL_EXPRESSION,
-            Self::Expression { text } => text,
-        }
-    }
-}
-
 impl From<Option<String>> for Pattern {
     fn from(maybe_text: Option<String>) -> Self {
         match maybe_text {
@@ -42,11 +32,11 @@ mod tests {
 
     #[test]
     fn a_pattern_with_a_text_has_that_expression() {
-        let maybe_text = Some(String::from("^gamescope$"));
+        let text = String::from("^gamescope$");
 
-        let pattern = Pattern::from(maybe_text);
+        let pattern = Pattern::from(Some(text.clone()));
 
-        assert_eq!(pattern.expression(), "^gamescope$");
+        assert_eq!(pattern, Pattern::Expression { text });
     }
 
     #[test]
@@ -54,6 +44,5 @@ mod tests {
         let pattern = Pattern::from(None);
 
         assert_eq!(pattern, Pattern::Universe);
-        assert_eq!(pattern.expression(), "(?s:.*)");
     }
 }

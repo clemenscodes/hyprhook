@@ -1,5 +1,11 @@
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::string::String;
+use alloc::vec::Vec;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Invocation {
@@ -33,9 +39,13 @@ impl From<(String, Vec<String>)> for Invocation {
 pub mod tests {
     #[cfg(test)]
     use super::*;
+    #[cfg(test)]
+    use alloc::vec;
 
     pub mod fixture {
         use crate::Invocation;
+        use alloc::string::String;
+        use alloc::vec::Vec;
 
         pub fn invocation_factory(program: &str, arguments: &[&str]) -> Invocation {
             let program = String::from(program);

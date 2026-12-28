@@ -1,11 +1,9 @@
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use hyprhook_core_invocation::Invocation;
-use hyprhook_core_rule::Rule;
-use hyprhook_core_rule::hooks::Hooks;
-use hyprhook_core_rule::hooks::hook::Hook;
-use hyprhook_core_rule::window_pattern::WindowPattern;
-use hyprhook_core_rule::window_pattern::pattern::Pattern;
-use hyprhook_core_window::change::occasion::Occasion;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use hyprhook_application::record::invocation::InvocationRecord;
+use hyprhook_application::record::rule::RuleRecord;
+use hyprhook_application::record::rule::hook::HookRecord;
+use hyprhook_application::record::rule::hook::occasion::OccasionRecord;
+use hyprhook_application::record::rule::pattern::PatternRecord;
 use serde::Deserialize;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default, Deserialize)]
@@ -27,17 +25,17 @@ impl Layer for RuleTable {
 }
 
 impl RuleTable {
-    fn maybe_hook(occasion: Occasion, command: Vec<String>) -> Option<Hook> {
+    fn maybe_hook(occasion_record: OccasionRecord, command: Vec<String>) -> Option<HookRecord> {
         let mut words = command.into_iter();
         words.next().map(|program| {
             let arguments = Vec::from_iter(words);
-            let invocation = Invocation::from((program, arguments));
-            Hook::from((occasion, invocation))
+            let invocation_record = InvocationRecord::from((program, arguments));
+            HookRecord::from((occasion_record, invocation_record))
         })
     }
 }
 
-impl From<RuleTable> for Rule {
+impl From<RuleTable> for RuleRecord {
     fn from(rule_table: RuleTable) -> Self {
         let RuleTable {
             class,
@@ -47,25 +45,23 @@ impl From<RuleTable> for Rule {
             focus_gain_command,
             focus_loss_command,
         } = rule_table;
-        let class_pattern = Pattern::from(class);
-        let title_pattern = Pattern::from(title);
-        let window_pattern = WindowPattern::from((class_pattern, title_pattern));
+        let class_record = PatternRecord::from(class);
+        let title_record = PatternRecord::from(title);
         let maybe_hooks = [
-            RuleTable::maybe_hook(Occasion::Creation, creation_command),
-            RuleTable::maybe_hook(Occasion::Closure, closure_command),
-            RuleTable::maybe_hook(Occasion::FocusGain, focus_gain_command),
-            RuleTable::maybe_hook(Occasion::FocusLoss, focus_loss_command),
+            RuleTable::maybe_hook(OccasionRecord::Creation, creation_command),
+            RuleTable::maybe_hook(OccasionRecord::Closure, closure_command),
+            RuleTable::maybe_hook(OccasionRecord::FocusGain, focus_gain_command),
+            RuleTable::maybe_hook(OccasionRecord::FocusLoss, focus_loss_command),
         ];
-        let hooks = Hooks::from_iter(maybe_hooks.into_iter().flatten());
-        Self::from((window_pattern, hooks))
+        let hook_records = Vec::from_iter(maybe_hooks.into_iter().flatten());
+        Self::from((class_record, title_record, hook_records))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyprhook_core_invocation::tests::fixture::invocation_factory;
-    use hyprhook_core_rule::set::tests::fixture::rule_factory;
+    use hyprhook_application::record::invocation::tests::fixture::invocation_record_factory;
 
     #[test]
     fn a_rule_table_becomes_a_rule_with_a_hook_for_every_command() {
@@ -79,35 +75,38 @@ mod tests {
         "#;
         let rule_table: RuleTable = toml::from_str(text).unwrap();
 
-        let rule = Rule::from(rule_table);
+        let rule_record = RuleRecord::from(rule_table);
 
         let commands = [
-            (Occasion::Creation, "obs-cli", vec!["start-recording"]),
-            (Occasion::Closure, "obs-cli", vec!["stop-recording"]),
+            (OccasionRecord::Creation, "obs-cli", vec!["start-recording"]),
+            (OccasionRecord::Closure, "obs-cli", vec!["stop-recording"]),
             (
-                Occasion::FocusGain,
+                OccasionRecord::FocusGain,
                 "hyprctl",
                 vec!["dispatch", "submap", "gaming"],
             ),
             (
-                Occasion::FocusLoss,
+                OccasionRecord::FocusLoss,
                 "hyprctl",
                 vec!["dispatch", "submap", "reset"],
             ),
         ];
-        let hooks = commands.map(|(occasion, program, arguments)| {
-            Hook::from((occasion, invocation_factory(program, &arguments)))
+        let hook_records = commands.map(|(occasion_record, program, arguments)| {
+            let invocation_record = invocation_record_factory(program, &arguments);
+            HookRecord::from((occasion_record, invocation_record))
         });
-        let expectation = rule_factory(Some("^gamescope$"), Some("Counter-Strike 2"), &hooks);
-        assert_eq!(rule, expectation);
+        let class_record = PatternRecord::from(Some(String::from("^gamescope$")));
+        let title_record = PatternRecord::from(Some(String::from("Counter-Strike 2")));
+        let expectation = RuleRecord::from((class_record, title_record, hook_records.to_vec()));
+        assert_eq!(rule_record, expectation);
     }
 
     #[test]
     fn an_empty_command_is_no_hook() {
         let rule_table: RuleTable = toml::from_str("on_open = []").unwrap();
 
-        let rule = Rule::from(rule_table);
+        let rule_record = RuleRecord::from(rule_table);
 
-        assert_eq!(rule, rule_factory(None, None, &[]));
+        assert_eq!(rule_record, RuleRecord::default());
     }
 }

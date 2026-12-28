@@ -11,6 +11,8 @@ and the adapters below `crates/hyprhook/infrastructure` fill them. Its tests run
 - [The command](docs/window_watch/README.md)
 - [The source of the rules](docs/rule_source/README.md)
 - [The compositor](docs/compositor/README.md)
+- [The compiler of the expressions](docs/expression_compiler/README.md)
 - [The queue of the hooks](docs/hook_queue/README.md)
 - [The journal](docs/journal/README.md)
+- [The records](docs/record/README.md)
 - [The ubiquitous language](docs/UBIQUITOUS_LANGUAGE.md)

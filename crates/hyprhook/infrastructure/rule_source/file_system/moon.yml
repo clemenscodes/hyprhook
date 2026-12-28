@@ -8,9 +8,6 @@ tags: ['crate', 'hyprhook', 'infrastructure']
 
 dependsOn:
   - 'hyprhook_application'
-  - 'hyprhook_core_invocation'
-  - 'hyprhook_core_rule'
-  - 'hyprhook_core_window'
 
 tasks:
   cargo/build/crate:

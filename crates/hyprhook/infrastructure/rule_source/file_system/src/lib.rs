@@ -7,12 +7,11 @@ pub use error::RuleSourceError;
 
 use configuration_path::ConfigurationPath;
 use document::Document;
-use domain_driven_design_core::adapter::Adapter;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use domain_driven_design_core::port::{DrivenPort, Port};
+use domain_driven_design_application::adapter::Adapter;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::port::{DrivenPort, Port};
+use hyprhook_application::record::rule::set::RuleSetRecord;
 use hyprhook_application::rule_source::RuleSource as RuleSourcePort;
-use hyprhook_core_rule::Rule;
-use hyprhook_core_rule::set::RuleSet;
 use std::fmt;
 use std::fs;
 use std::io::ErrorKind;
@@ -58,9 +57,9 @@ impl RuleSource {
         }
     }
 
-    fn try_parse_rules(&self, text: &str) -> Result<Vec<Rule>, RuleSourceError> {
+    fn try_parse_rules(&self, text: &str) -> Result<RuleSetRecord, RuleSourceError> {
         toml::from_str::<Document>(text)
-            .map(Vec::from)
+            .map(RuleSetRecord::from)
             .map_err(|error| {
                 let path = self.configuration_path.path().to_path_buf();
                 RuleSourceError::Syntax { path, error }
@@ -71,13 +70,9 @@ impl RuleSource {
 impl RuleSourcePort for RuleSource {
     type RuleSourceError = RuleSourceError;
 
-    fn try_read_rule_set(&self) -> Result<RuleSet, Self::RuleSourceError> {
+    fn try_read_rules(&self) -> Result<RuleSetRecord, Self::RuleSourceError> {
         let text = self.try_read_text()?;
-        let rules = self.try_parse_rules(&text)?;
-        RuleSet::try_from(rules).map_err(|error| {
-            let path = self.configuration_path.path().to_path_buf();
-            RuleSourceError::Pattern { path, error }
-        })
+        self.try_parse_rules(&text)
     }
 }
 
@@ -88,6 +83,17 @@ mod tests {
 
     mod helper {
         use super::*;
+        use hyprhook_application::record::rule::RuleRecord;
+        use hyprhook_application::record::rule::pattern::PatternRecord;
+
+        pub(super) fn rule_record_factory(
+            class_expression: &str,
+            title_expression: Option<&str>,
+        ) -> RuleRecord {
+            let class_record = PatternRecord::from(Some(String::from(class_expression)));
+            let title_record = PatternRecord::from(title_expression.map(String::from));
+            RuleRecord::from((class_record, title_record, Vec::new()))
+        }
 
         pub(super) fn document_path(file_name: &str) -> PathBuf {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -98,7 +104,7 @@ mod tests {
         pub(super) fn error_text(file_name: &str) -> String {
             let path = document_path(file_name);
             let rule_source = RuleSource::from(ConfigurationPath::from(path));
-            let error = rule_source.try_read_rule_set().unwrap_err();
+            let error = rule_source.try_read_rules().unwrap_err();
             error.to_string()
         }
     }
@@ -108,9 +114,13 @@ mod tests {
         let path = helper::document_path("rules.toml");
         let rule_source = RuleSource::from(ConfigurationPath::from(path.clone()));
 
-        let rule_set = rule_source.try_read_rule_set().unwrap();
+        let rule_set_record = rule_source.try_read_rules().unwrap();
 
-        assert_eq!(rule_set.rule_count(), 2);
+        let expectation = RuleSetRecord::from_iter([
+            helper::rule_record_factory("^gamescope$", Some("Counter-Strike 2")),
+            helper::rule_record_factory("^firefox$", None),
+        ]);
+        assert_eq!(rule_set_record, expectation);
         assert_eq!(rule_source.to_string(), path.display().to_string());
     }
 
@@ -119,9 +129,9 @@ mod tests {
         let path = helper::document_path("absent.toml");
         let rule_source = RuleSource::from(ConfigurationPath::Standard { path });
 
-        let rule_set = rule_source.try_read_rule_set().unwrap();
+        let rule_set_record = rule_source.try_read_rules().unwrap();
 
-        assert_eq!(rule_set.rule_count(), 0);
+        assert_eq!(rule_set_record, RuleSetRecord::default());
     }
 
     #[test]
@@ -136,7 +146,7 @@ mod tests {
         let path = helper::document_path("");
         let rule_source = RuleSource::from(ConfigurationPath::Standard { path });
 
-        let error = rule_source.try_read_rule_set().unwrap_err();
+        let error = rule_source.try_read_rules().unwrap_err();
 
         assert!(error.to_string().starts_with("cannot read config "));
     }
@@ -146,12 +156,5 @@ mod tests {
         let text = helper::error_text("syntax_error.toml");
 
         assert!(text.starts_with("config parse error in "));
-    }
-
-    #[test]
-    fn an_invalid_pattern_is_an_error() {
-        let text = helper::error_text("pattern_error.toml");
-
-        assert!(text.starts_with("invalid regex in config "));
     }
 }

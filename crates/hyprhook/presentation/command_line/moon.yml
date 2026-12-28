@@ -9,6 +9,7 @@ tags: ['crate', 'hyprhook', 'presentation']
 dependsOn:
   - 'hyprhook_application'
   - 'hyprhook_infrastructure_compositor_hyprland'
+  - 'hyprhook_infrastructure_expression_compiler_regex'
   - 'hyprhook_infrastructure_hook_queue_tokio'
   - 'hyprhook_infrastructure_journal_tracing_subscriber'
   - 'hyprhook_infrastructure_rule_source_file_system'

@@ -7,6 +7,7 @@ members = [
   "crates/hyprhook/core/rule",
   "crates/hyprhook/core/window",
   "crates/hyprhook/infrastructure/compositor/hyprland",
+  "crates/hyprhook/infrastructure/expression_compiler/regex",
   "crates/hyprhook/infrastructure/hook_queue/tokio",
   "crates/hyprhook/infrastructure/journal/tracing_subscriber",
   "crates/hyprhook/infrastructure/rule_source/file_system",
@@ -27,7 +28,7 @@ unsafe_code = "forbid"
 name = "hyprhook"
 
 [workspace.dependencies]
-domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
+domain_driven_design_application = { git = "https://github.com/clemenscodes/ddd" }
 clap = { version = "=4.6.6", features = ["derive", "env", "string"] }
 clap_complete = "=4.6.0"
 futures-lite = { version = "=2.6.1", default-features = false }
@@ -44,6 +45,7 @@ hyprhook_core_invocation = { path = "crates/hyprhook/core/invocation" }
 hyprhook_core_rule = { path = "crates/hyprhook/core/rule" }
 hyprhook_core_window = { path = "crates/hyprhook/core/window" }
 hyprhook_infrastructure_compositor_hyprland = { path = "crates/hyprhook/infrastructure/compositor/hyprland" }
+hyprhook_infrastructure_expression_compiler_regex = { path = "crates/hyprhook/infrastructure/expression_compiler/regex" }
 hyprhook_infrastructure_hook_queue_tokio = { path = "crates/hyprhook/infrastructure/hook_queue/tokio" }
 hyprhook_infrastructure_journal_tracing_subscriber = { path = "crates/hyprhook/infrastructure/journal/tracing_subscriber" }
 hyprhook_infrastructure_rule_source_file_system = { path = "crates/hyprhook/infrastructure/rule_source/file_system" }

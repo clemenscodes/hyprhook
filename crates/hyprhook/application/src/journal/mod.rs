@@ -1,6 +1,6 @@
 pub mod severity;
 
-use domain_driven_design_core::port::DrivenPort;
+use domain_driven_design_application::port::DrivenPort;
 use severity::Severity;
 use std::fmt::Display;
 

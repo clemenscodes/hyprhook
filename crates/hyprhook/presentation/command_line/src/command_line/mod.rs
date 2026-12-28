@@ -3,8 +3,8 @@ use crate::arguments::Arguments;
 use crate::arguments::request::Request;
 use clap::CommandFactory;
 use clap_complete::Shell;
-use domain_driven_design_core::command::CommandHandler;
-use domain_driven_design_core::layer::{Layer, PresentationLayer};
+use domain_driven_design_application::command::CommandHandler;
+use domain_driven_design_application::layer::{Layer, PresentationLayer};
 use hyprhook_application::journal::Journal as JournalPort;
 use hyprhook_application::journal::severity::Severity;
 use hyprhook_application::watch::Watch;
@@ -110,6 +110,16 @@ mod tests {
     fn an_absent_explicit_configuration_ends_with_a_failure() {
         let path = helper::config_path("absent.toml");
         let command_line = helper::command_line_factory(&["hyprhook", "-c", &path]);
+
+        let exit_code = command_line.try_respond_exit_code(Vec::new()).unwrap();
+
+        assert_eq!(exit_code, ExitCode::FAILURE);
+    }
+
+    #[test]
+    fn a_pattern_that_is_no_regular_expression_ends_with_a_failure() {
+        let path = helper::config_path("pattern_error.toml");
+        let command_line = helper::command_line_factory(&["hyprhook", "--config", &path]);
 
         let exit_code = command_line.try_respond_exit_code(Vec::new()).unwrap();
 

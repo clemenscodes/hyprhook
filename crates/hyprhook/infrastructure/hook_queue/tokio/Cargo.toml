@@ -13,9 +13,8 @@ path = "src/lib.rs"
 
 [dependencies]
 hyprhook_application.workspace = true
-hyprhook_core_invocation.workspace = true
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 tokio = { workspace = true, features = ["process"] }
 
 [dev-dependencies]
-hyprhook_core_invocation = { workspace = true, features = ["fixture"] }
+hyprhook_application = { workspace = true, features = ["fixture"] }
