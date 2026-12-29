@@ -8,6 +8,7 @@ a module of NixOS under `nixosModules`.
 | Output | Kind | What it is |
 |---|---|---|
 | `<crate>` | check | the crate, built and tested |
+| `clippy-<crate>` | check | the lints of clippy over the crate and its tests |
 | `coverage-<crate>` | check | the regions of the crate its tests reach |
 | `compilation-web_assembly-<core>` | check | the core, compiled for a target without the standard library |
 | `gates` | check | every gate that judges the tree |

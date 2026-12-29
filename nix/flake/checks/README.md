@@ -6,6 +6,7 @@ The checks of the flake. `docs/GATES.md` states what each refuses.
 |---|---|
 | `<crate>` | builds a crate and runs its tests |
 | `coverage-<crate>` | runs `gates coverage` for a crate |
+| `clippy-<crate>` | runs `cargo clippy` for a crate and its tests |
 | `compilation-<target>-<crate>` | compiles a crate whose `nix/default.nix` names `compilationTargets` for each of them, as `compilation/README.md` states |
 | `gates` | runs `gates check` over the tree |
 
@@ -28,3 +29,6 @@ and load, the `environment` they run in, the Cargo `features` they are built wit
 its build and its tests run, such as
 `{ postgresql }: { inputs = [ postgresql ]; environment = { DATABASE_PROGRAM = "${postgresql}/bin/postgres"; }; }`,
 which starts a real PostgreSQL for the tests of an adapter.
+
+Where the tests of a crate need a device of the kernel, the same function yields `kernelModules`, and
+both checks of the crate run in a virtual machine, as `virtual_machine/README.md` states.

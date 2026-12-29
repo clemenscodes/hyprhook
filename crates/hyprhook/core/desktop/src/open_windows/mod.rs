@@ -49,13 +49,20 @@ mod tests {
 
     #[test]
     fn open_windows_contain_every_window_by_its_address() {
-        let window = window_factory("kitty", "~/");
-        let window_creation = window_creation_factory("0x1", window.clone());
+        let window_creations = [("0x1", "kitty", "~/"), ("0x2", "firefox", "GitHub")].map(
+            |(address_text, class_text, title_text)| {
+                window_creation_factory(address_text, window_factory(class_text, title_text))
+            },
+        );
 
-        let open_windows = OpenWindows::from_iter([window_creation.clone()]);
+        let open_windows = OpenWindows::from_iter(window_creations.clone());
 
         let windows = BTreeMap::from(open_windows.clone());
-        assert_eq!(windows.get(window_creation.window_address()), Some(&window));
+        assert_eq!(windows.len(), window_creations.len());
+        for window_creation in &window_creations {
+            let window_address = window_creation.window_address();
+            assert_eq!(windows.get(window_address), Some(window_creation.window()));
+        }
         assert_eq!(OpenWindows::from(windows), open_windows);
     }
 }

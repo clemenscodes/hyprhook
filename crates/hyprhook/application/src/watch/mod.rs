@@ -537,13 +537,21 @@ mod tests {
     #[test]
     fn the_windows_before_the_first_event_are_known() {
         let window_record = window_record_factory("kitty", "~/");
-        let address_text = String::from("0x1");
-        let creation_record = CreationRecord::from((address_text.clone(), window_record.clone()));
+        let address_texts = ["0x1", "0x2"].map(String::from);
+        let creation_records = address_texts
+            .clone()
+            .map(|address_text| CreationRecord::from((address_text, window_record.clone())));
+        let [first_address, last_address] = address_texts;
         let session = fixture::Session {
-            open_windows: Ok([creation_record].into_iter().collect()),
+            open_windows: Ok(creation_records.into_iter().collect()),
             focused_window: Ok(window_record),
             event_records: vec![
-                EventRecord::Closure { address_text },
+                EventRecord::Closure {
+                    address_text: first_address,
+                },
+                EventRecord::Closure {
+                    address_text: last_address,
+                },
                 EventRecord::Focus {
                     window_record: window_record_factory("firefox", "GitHub"),
                 },
@@ -555,7 +563,10 @@ mod tests {
         let outcome = helper::try_dispatch_watch(&watch);
 
         assert_eq!(outcome, Ok(()));
-        assert_eq!(helper::programs(&watch), ["closure", "focus_loss"]);
+        assert_eq!(
+            helper::programs(&watch),
+            ["closure", "closure", "focus_loss"]
+        );
     }
 
     #[test]
@@ -698,6 +709,43 @@ mod tests {
 
             assert_eq!(outcome, Ok(()));
             assert_eq!(helper::programs(&watch).len(), program_count);
+        }
+    }
+
+    #[test]
+    fn every_matching_rule_selects_its_own_hook() {
+        let expectations = [
+            ("kitty", "~/", vec!["class", "universe"]),
+            ("firefox", "GitHub", vec!["title", "universe"]),
+            ("kitty", "GitHub", vec!["class", "title", "universe"]),
+            ("steam", "", vec!["universe"]),
+        ];
+
+        for (class_text, title_text, programs) in expectations {
+            let window_record = window_record_factory(class_text, title_text);
+            let creation_record = CreationRecord::from((String::from("0x1"), window_record));
+            let session = fixture::Session {
+                event_records: vec![EventRecord::Creation { creation_record }],
+                ..fixture::Session::default()
+            };
+            let rules = [
+                (Some("kitty"), None, "class"),
+                (None, Some("GitHub"), "title"),
+                (None, None, "universe"),
+            ]
+            .map(|(class_expression, title_expression, program)| {
+                let class_record = PatternRecord::from(class_expression.map(String::from));
+                let title_record = PatternRecord::from(title_expression.map(String::from));
+                let invocation_record = invocation_record_factory(program, &[]);
+                let hook_record = HookRecord::from((OccasionRecord::Creation, invocation_record));
+                RuleRecord::from((class_record, title_record, vec![hook_record]))
+            });
+            let watch = Watch::from(fixture::Ports::from((rules.to_vec(), session)));
+
+            let outcome = helper::try_dispatch_watch(&watch);
+
+            assert_eq!(outcome, Ok(()));
+            assert_eq!(helper::programs(&watch), programs);
         }
     }
 
